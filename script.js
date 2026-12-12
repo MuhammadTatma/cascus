@@ -5,14 +5,11 @@
 
   const closeMenu = () => {
     nav?.classList.remove('is-open');
-    nav?.style.removeProperty('transform');
-    document.body.classList.remove('menu-open');
     menuButton?.setAttribute('aria-expanded', 'false');
   };
 
   menuButton?.addEventListener('click', () => {
     const isOpen = nav.classList.toggle('is-open');
-    document.body.classList.toggle('menu-open', isOpen);
     menuButton.setAttribute('aria-expanded', String(isOpen));
   });
 
@@ -31,38 +28,6 @@
       closeMenu();
     }
   });
-
-  // Allow a native-feeling right swipe to dismiss the mobile drawer.
-  let swipeStartX = 0;
-  let swipeStartY = 0;
-  let swipeDeltaX = 0;
-  nav?.addEventListener('pointerdown', (event) => {
-    if (window.matchMedia('(min-width: 801px)').matches || !nav.classList.contains('is-open')) return;
-    swipeStartX = event.clientX;
-    swipeStartY = event.clientY;
-    swipeDeltaX = 0;
-    nav.setPointerCapture?.(event.pointerId);
-    nav.style.transition = 'none';
-  });
-  nav?.addEventListener('pointermove', (event) => {
-    if (!swipeStartX || !nav.classList.contains('is-open')) return;
-    const deltaY = event.clientY - swipeStartY;
-    swipeDeltaX = event.clientX - swipeStartX;
-    if (swipeDeltaX > 0 && Math.abs(swipeDeltaX) > Math.abs(deltaY)) {
-      event.preventDefault();
-      nav.style.transform = `translateX(${Math.min(swipeDeltaX, nav.offsetWidth)}px)`;
-    }
-  });
-  const finishSwipe = () => {
-    if (!swipeStartX) return;
-    nav.style.transition = '';
-    if (swipeDeltaX > Math.min(120, nav.offsetWidth * 0.28)) closeMenu();
-    else nav.style.removeProperty('transform');
-    swipeStartX = 0;
-    swipeDeltaX = 0;
-  };
-  nav?.addEventListener('pointerup', finishSwipe);
-  nav?.addEventListener('pointercancel', finishSwipe);
 
   // Keep scroll reveals visible and reliable in browsers without scroll-driven CSS.
   const motionAllowed = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
